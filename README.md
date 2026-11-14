@@ -43,8 +43,8 @@ npm run dev           # 환경변수 PORT 사용 (없으면 3000)
 브라우저에서 `http://localhost:$PORT` 를 연다.
 
 ## 배포 (Netlify)
-- 주소: https://delicate-empanada-984b8c.netlify.app
-- GitHub `main`에 푸시하면 Netlify가 자동으로 빌드 · 배포한다 (빌드 설정은 `netlify.toml`)
+- 주소: https://my-intro-rocket6.netlify.app (Netlify 팀 Rocket6)
+- GitHub `main`에 푸시하면 Netlify가 자동으로 빌드 · 배포한다 (빌드 설정 · Next.js 플러그인은 `netlify.toml`)
 - 수동 배포가 필요하면: `npx netlify-cli deploy --prod` (처음 한 번 `netlify login`, `netlify link`)
 - DB 테이블은 `netlify/database/migrations/`의 SQL이 배포 때 자동으로 적용된다. 바꿀 때는 새 migration 파일을 추가한다.
 - 로컬에서 `netlify dev`는 쓰지 않는다: AI Gateway 키가 `.env` 키를 덮어쓰고, PATCH 요청 주소를 바꿔 버린다.
