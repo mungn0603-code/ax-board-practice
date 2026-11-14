@@ -1,0 +1,4 @@
+# Netlify 빌드 설정 — Next.js는 Netlify가 알아서 서버 함수로 바꿔 준다 (.next 폴더를 올림)
+[build]
+  command = "npm run build"
+  publish = ".next"

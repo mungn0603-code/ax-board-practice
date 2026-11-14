@@ -62,10 +62,10 @@ export default function Home() {
   async function toggleLike(id: number, key: CardKey, liked: boolean) {
     const apply = (item: HistoryItem) => setHistory((prev) => prev.map((h) => (h.id === item.id ? item : h)));
     try {
-      const res = await fetch(`/api/history/${id}`, {
+      const res = await fetch("/api/history", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key, liked }),
+        body: JSON.stringify({ id, key, liked }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "좋아요를 저장하지 못했습니다.");
