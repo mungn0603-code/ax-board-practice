@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PolishResult } from "./api/polish/route";
+import type { CardKey, HistoryItem } from "@/lib/store";
 import styles from "./page.module.css";
 
 const CARDS = [
@@ -10,11 +11,23 @@ const CARDS = [
   { key: "presentation", label: "발표용" },
 ] as const;
 
+// 저장에 성공하면 id·liked가 붙어서 온다.
+type Result = PolishResult & Partial<Pick<HistoryItem, "id" | "liked" | "intro" | "createdAt">>;
+
 export default function Home() {
   const [text, setText] = useState("");
-  const [result, setResult] = useState<PolishResult | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [onlyLiked, setOnlyLiked] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/history")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => Array.isArray(data) && setHistory(data))
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,6 +50,7 @@ export default function Home() {
       }
       if (!res.ok) throw new Error(data.error ?? "다듬기에 실패했습니다.");
       setResult(data);
+      if (data.id) setHistory((prev) => [data, ...prev.filter((h) => h.id !== data.id)]);
     } catch (err) {
       setResult(null);
       setError(err instanceof Error ? err.message : "다듬기에 실패했습니다.");
@@ -44,6 +58,26 @@ export default function Home() {
       setLoading(false);
     }
   }
+
+  async function toggleLike(id: number, key: CardKey, liked: boolean) {
+    const apply = (item: HistoryItem) => setHistory((prev) => prev.map((h) => (h.id === item.id ? item : h)));
+    try {
+      const res = await fetch(`/api/history/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key, liked }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "좋아요를 저장하지 못했습니다.");
+      const item = data as HistoryItem;
+      apply(item);
+      setResult((prev) => (prev && prev.id === item.id ? { ...prev, liked: item.liked } : prev));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "좋아요를 저장하지 못했습니다.");
+    }
+  }
+
+  const shown = onlyLiked ? history.filter((h) => h.liked.length > 0) : history;
 
   return (
     <main className={styles.main}>
@@ -70,7 +104,15 @@ export default function Home() {
           <div className={styles.cards}>
             {CARDS.map(({ key, label }) => (
               <section key={key} className={styles.card}>
-                <h2 className={styles.cardLabel}>{label}</h2>
+                <div className={styles.cardHead}>
+                  <h2 className={styles.cardLabel}>{label}</h2>
+                  {result.id && (
+                    <LikeButton
+                      liked={!!result.liked?.includes(key)}
+                      onClick={(liked) => toggleLike(result.id!, key, liked)}
+                    />
+                  )}
+                </div>
                 <p className={styles.cardText}>{result[key]}</p>
               </section>
             ))}
@@ -80,6 +122,56 @@ export default function Home() {
           </p>
         </>
       )}
+
+      <section className={styles.history}>
+        <div className={styles.historyHead}>
+          <h2 className={styles.historyTitle}>최근 기록</h2>
+          <label className={styles.filter}>
+            <input type="checkbox" checked={onlyLiked} onChange={(e) => setOnlyLiked(e.target.checked)} />
+            ♥ 표시한 것만
+          </label>
+        </div>
+        {shown.length === 0 ? (
+          <p className={styles.empty}>{onlyLiked ? "♥ 표시한 기록이 없어요." : "아직 기록이 없어요."}</p>
+        ) : (
+          <ul className={styles.historyList}>
+            {shown.map((h) => (
+              <li key={h.id} className={styles.historyItem}>
+                <p className={styles.historyIntro}>
+                  “{h.intro}” <span className={styles.historyMeta}>· {formatTime(h.createdAt)} · {h.model}</span>
+                </p>
+                <ul className={styles.historyResults}>
+                  {CARDS.filter(({ key }) => !onlyLiked || h.liked.includes(key)).map(({ key, label }) => (
+                    <li key={key} className={styles.historyRow}>
+                      <LikeButton liked={h.liked.includes(key)} onClick={(liked) => toggleLike(h.id, key, liked)} />
+                      <span className={styles.historyLabel}>{label}</span>
+                      <span>{h[key]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
+}
+
+function LikeButton({ liked, onClick }: { liked: boolean; onClick: (liked: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      className={`${styles.like} ${liked ? styles.liked : ""}`}
+      onClick={() => onClick(!liked)}
+      aria-pressed={liked}
+      aria-label={liked ? "좋아요 해제" : "좋아요"}
+    >
+      {liked ? "♥" : "♡"}
+    </button>
+  );
+}
+
+function formatTime(iso: string) {
+  return new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }

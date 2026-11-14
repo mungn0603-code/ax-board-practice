@@ -1,3 +1,5 @@
+import { saveHistory } from "@/lib/store";
+
 export type PolishResult = {
   interview: string;
   sns: string;
@@ -33,7 +35,13 @@ export async function POST(req: Request) {
   let lastError: unknown;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      return Response.json(await polish(apiKey, intro));
+      const result = await polish(apiKey, intro);
+      // 저장에 실패해도 다듬은 결과는 보여 준다 (id 없이 → 화면에서 좋아요 버튼만 숨김).
+      const saved = await saveHistory({ intro, ...result }).catch((err) => {
+        console.error("기록 저장 실패", err instanceof Error ? err.message : err);
+        return null;
+      });
+      return Response.json(saved ?? result);
     } catch (err) {
       lastError = err;
       console.error(`다듬기 실패 (${attempt}/3)`, err instanceof Error ? err.message : err);

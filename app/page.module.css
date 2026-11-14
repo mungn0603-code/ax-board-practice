@@ -95,6 +95,117 @@
   color: var(--foreground);
 }
 
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.cardHead .cardLabel {
+  margin-bottom: 0;
+}
+
+.like {
+  border: none;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px 4px;
+  flex-shrink: 0;
+}
+
+.liked {
+  color: #e5484d;
+}
+
+.history {
+  margin-top: 48px;
+}
+
+.historyHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.historyTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.historyList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.historyItem {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.historyIntro {
+  font-weight: 600;
+  margin-bottom: 8px;
+  word-break: keep-all;
+}
+
+.historyMeta {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.historyResults {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.historyRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.historyRow .like {
+  font-size: 15px;
+}
+
+.historyLabel {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  width: 44px;
+}
+
 @media (max-width: 720px) {
   .cards {
     grid-template-columns: 1fr;
